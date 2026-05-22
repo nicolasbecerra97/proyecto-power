@@ -21,7 +21,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-surface">
-      <header className="bg-navbar border-b border-white/10 sticky top-0 z-10">
+      <header className="bg-navbar sticky top-0 z-10 shadow-navbar">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           <div className="flex items-center justify-between h-14">
             {/* Brand + Nav */}
@@ -74,7 +74,7 @@ export default async function DashboardLayout({
                 </div>
                 <span className="text-sm text-gray-300 hidden sm:block">{displayName}</span>
               </Link>
-              <div className="w-px h-4 bg-white/20" />
+              <div className="w-px h-4 bg-white/[0.15]" />
               <LogoutButton />
             </div>
           </div>

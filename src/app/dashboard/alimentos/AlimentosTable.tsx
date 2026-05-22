@@ -81,18 +81,18 @@ function EditModal({
   }
 
   const inputCls =
-    'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] bg-white placeholder:text-gray-300'
+    'w-full border-[1.5px] border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] bg-white placeholder:text-gray-400'
   const macroInputCls =
-    'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 text-right focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] bg-white placeholder:text-gray-300'
+    'w-full border-[1.5px] border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 text-right focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] bg-white placeholder:text-gray-400'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-[3px]" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div className="relative bg-white rounded-2xl shadow-modal w-full max-w-lg max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-xl">
-          <h2 className="text-base font-semibold text-gray-900">Editar alimento</h2>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 sticky top-0 bg-[#F8F9FA] rounded-t-2xl">
+          <h2 className="text-[15px] font-semibold text-gray-900">Editar alimento</h2>
           <button
             type="button"
             onClick={onClose}
@@ -192,7 +192,7 @@ function EditModal({
             <button
               type="submit"
               disabled={isPending}
-              className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors"
+              className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors shadow-btn-coral"
             >
               {isPending ? 'Guardando...' : 'Guardar cambios'}
             </button>
@@ -265,30 +265,30 @@ export default function AlimentosTable({
         />
       )}
 
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-card overflow-hidden">
         <div className="overflow-auto max-h-[calc(100vh-260px)]">
           <table className="w-full text-sm min-w-[640px]">
             <thead className="sticky top-0 z-10">
-              <tr className="bg-gray-50 border-b border-gray-100">
-                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wide px-6 py-3">
+              <tr className="bg-gray-100 border-b border-gray-200">
+                <th className="text-left text-[11px] font-semibold text-gray-500 uppercase tracking-[0.06em] px-6 py-3">
                   Alimento
                 </th>
-                <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wide px-4 py-3 hidden md:table-cell">
+                <th className="text-left text-[11px] font-semibold text-gray-500 uppercase tracking-[0.06em] px-4 py-3 hidden md:table-cell">
                   Categoría
                 </th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wide px-4 py-3">
+                <th className="text-right text-[11px] font-semibold text-gray-500 uppercase tracking-[0.06em] px-4 py-3">
                   kcal
                 </th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wide px-4 py-3 hidden sm:table-cell">
+                <th className="text-right text-[11px] font-semibold text-gray-500 uppercase tracking-[0.06em] px-4 py-3 hidden sm:table-cell">
                   Prot
                 </th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wide px-4 py-3 hidden sm:table-cell">
+                <th className="text-right text-[11px] font-semibold text-gray-500 uppercase tracking-[0.06em] px-4 py-3 hidden sm:table-cell">
                   Carb
                 </th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wide px-4 py-3 hidden sm:table-cell">
+                <th className="text-right text-[11px] font-semibold text-gray-500 uppercase tracking-[0.06em] px-4 py-3 hidden sm:table-cell">
                   Gras
                 </th>
-                <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wide px-4 py-3 hidden lg:table-cell">
+                <th className="text-right text-[11px] font-semibold text-gray-500 uppercase tracking-[0.06em] px-4 py-3 hidden lg:table-cell">
                   Fuente
                 </th>
                 <th className="px-4 py-3 w-28" />

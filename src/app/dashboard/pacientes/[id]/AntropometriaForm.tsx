@@ -69,7 +69,7 @@ export default function AntropometriaForm({
                   name="fecha"
                   required
                   defaultValue={new Date().toISOString().slice(0, 10)}
-                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                  className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                 />
               </div>
               <div>
@@ -80,7 +80,7 @@ export default function AntropometriaForm({
                   step="0.01"
                   min="0"
                   placeholder="70.5"
-                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                  className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                 />
               </div>
               <div>
@@ -91,7 +91,7 @@ export default function AntropometriaForm({
                   step="0.1"
                   min="0"
                   placeholder="170.0"
-                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                  className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                 />
               </div>
               <div>
@@ -102,7 +102,7 @@ export default function AntropometriaForm({
                   step="0.1"
                   min="0"
                   placeholder="88.0"
-                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                  className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                 />
               </div>
             </div>
@@ -142,7 +142,7 @@ export default function AntropometriaForm({
                           min="0"
                           max="100"
                           placeholder="0.00"
-                          className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                          className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                         />
                       </td>
                       <td className="px-2 py-1.5">
@@ -152,7 +152,7 @@ export default function AntropometriaForm({
                           step="0.01"
                           min="0"
                           placeholder="0.00"
-                          className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                          className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                         />
                       </td>
                     </tr>
@@ -184,7 +184,7 @@ export default function AntropometriaForm({
                     step="0.1"
                     min="0"
                     placeholder="0.0"
-                    className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                    className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                   />
                 </div>
               ))}
@@ -205,7 +205,7 @@ export default function AntropometriaForm({
                   step="0.1"
                   min="0"
                   placeholder="0.0"
-                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                  className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                 />
               </div>
               <div>
@@ -216,7 +216,7 @@ export default function AntropometriaForm({
                   step="0.001"
                   min="0"
                   placeholder="0.000"
-                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                  className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                 />
               </div>
             </div>
@@ -226,7 +226,7 @@ export default function AntropometriaForm({
                 name="notas"
                 rows={2}
                 placeholder="Observaciones..."
-                className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] resize-none"
+                className="w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] resize-none"
               />
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { calcSemaforo, calcPctPorBajar, SEMAFORO_STYLES, semaforoLabel } from '@/lib/semaforo'
+import type { SemaforoColor } from '@/lib/semaforo'
 
 type Competencia = {
   id: string
@@ -28,13 +29,30 @@ function semanasRestantes(fechaPesaje: string): number {
   return Math.max(0, Math.round(days / 7))
 }
 
-function MetricCard({ label, value, unit }: { label: string; value: string | number; unit?: string }) {
+const ICONS: Record<SemaforoColor, string> = {
+  rojo:     '⚠️',
+  amarillo: '⏱',
+  verde:    '✓',
+  azul:     '✓',
+}
+
+function MetricCard({
+  label,
+  value,
+  unit,
+  valueColor,
+}: {
+  label: string
+  value: string | number
+  unit?: string
+  valueColor: string
+}) {
   return (
-    <div className="bg-gray-50 rounded-lg px-4 py-3 text-center">
-      <p className="text-xs text-gray-400 mb-1">{label}</p>
-      <p className="text-lg font-bold text-gray-900 leading-none">
+    <div className="rounded-lg px-3 py-3 text-center border border-gray-100 bg-white">
+      <p className="text-[11px] text-gray-400 mb-1.5 leading-none">{label}</p>
+      <p className="text-base font-bold leading-none" style={{ color: valueColor }}>
         {value}
-        {unit && <span className="text-xs font-normal text-gray-400 ml-0.5">{unit}</span>}
+        {unit && <span className="text-[11px] font-normal text-gray-400 ml-0.5">{unit}</span>}
       </p>
     </div>
   )
@@ -50,86 +68,121 @@ export default function CompetenciaPanel({ competencia, pesoActual, velocidadRec
     ? parseFloat((kgPorBajar / semanas).toFixed(2))
     : null
 
-  const barWidth = color === 'azul' ? 0 : Math.min(100, Math.max(2, pct * 10))
+  const barWidth = color === 'azul' ? 100 : Math.min(100, Math.max(2, pct * 10))
 
   return (
-    <div className="space-y-4">
+    <div
+      className="rounded-xl overflow-hidden shadow-sm"
+      style={{
+        border: '1px solid #e5e7eb',
+        borderLeft: `4px solid ${s.borderLeft}`,
+      }}
+    >
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 mb-0.5">
-            <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-            </svg>
-            <p className="text-sm font-semibold text-gray-900">{competencia.torneo}</p>
+      <div
+        className="px-4 py-3 flex items-start justify-between gap-3"
+        style={{ background: s.headerGradient }}
+      >
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <span className="text-sm leading-none select-none">{ICONS[color]}</span>
+            <p className="text-sm font-semibold text-gray-900 truncate">{competencia.torneo}</p>
           </div>
-          <p className="text-xs text-gray-400 ml-6">Pesaje: {formatFecha(competencia.fecha_pesaje)}</p>
+          <p className="text-xs text-gray-400 ml-5">Pesaje: {formatFecha(competencia.fecha_pesaje)}</p>
         </div>
-        {/* Semaphore badge */}
         <span
-          className="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full"
-          style={{ backgroundColor: s.bg, color: s.text }}
+          className="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full text-white whitespace-nowrap"
+          style={{ backgroundColor: s.solidBg }}
         >
           {semaforoLabel(color, pct)}
         </span>
       </div>
 
-      {/* 4 metrics */}
-      <div className="grid grid-cols-4 gap-2">
-        <MetricCard label="Peso actual" value={parseFloat(String(pesoActual))} unit="kg" />
-        <MetricCard label="Categoría" value={competencia.categoria_peso} unit="kg" />
-        <MetricCard
-          label="Por bajar"
-          value={kgPorBajar > 0 ? `${parseFloat(kgPorBajar.toFixed(3))} kg` : 'En cat.'}
-        />
-        <MetricCard label="Semanas" value={semanas} />
-      </div>
-
-      {/* Progress bar */}
-      <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <p className="text-xs text-gray-500">
-            {color === 'azul' ? 'Ya está en categoría' : `${pct.toFixed(1)}% por encima del límite`}
-          </p>
-        </div>
-        <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-300"
-            style={{ width: `${barWidth}%`, backgroundColor: s.dot }}
+      {/* Body */}
+      <div className="px-4 py-4 space-y-4 bg-white">
+        {/* 4 metrics */}
+        <div className="grid grid-cols-4 gap-2">
+          <MetricCard
+            label="Peso actual"
+            value={parseFloat(String(pesoActual))}
+            unit="kg"
+            valueColor={s.solidBg}
+          />
+          <MetricCard
+            label="Categoría"
+            value={competencia.categoria_peso}
+            unit="kg"
+            valueColor={s.solidBg}
+          />
+          <MetricCard
+            label="Por bajar"
+            value={kgPorBajar > 0 ? parseFloat(kgPorBajar.toFixed(2)) : '✓'}
+            unit={kgPorBajar > 0 ? 'kg' : undefined}
+            valueColor={s.solidBg}
+          />
+          <MetricCard
+            label="Semanas"
+            value={semanas}
+            valueColor={s.solidBg}
           />
         </div>
+
+        {/* Progress bar / en-categoría message */}
+        {color === 'azul' ? (
+          <div
+            className="rounded-lg px-4 py-3 text-center text-sm font-semibold"
+            style={{ backgroundColor: '#EFF6FF', color: '#1565C0' }}
+          >
+            ¡Ya está en categoría!
+          </div>
+        ) : (
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <p className="text-xs text-gray-500">{pct.toFixed(1)}% por encima del límite</p>
+            </div>
+            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${barWidth}%`, backgroundColor: s.dot }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Velocity */}
+        {(velNecesaria !== null || velocidadReciente !== null) && (
+          <div className="grid grid-cols-2 gap-2 pt-1 border-t border-gray-50">
+            {velNecesaria !== null && (
+              <div className="text-center">
+                <p className="text-xs text-gray-400 mb-0.5">Necesita bajar</p>
+                <p className="text-sm font-semibold text-gray-900">
+                  {velNecesaria}{' '}
+                  <span className="text-xs font-normal text-gray-400">kg/sem</span>
+                </p>
+              </div>
+            )}
+            {velocidadReciente !== null && (
+              <div className="text-center">
+                <p className="text-xs text-gray-400 mb-0.5">Velocidad reciente</p>
+                <p
+                  className="text-sm font-semibold"
+                  style={{ color: velocidadReciente <= 0 ? '#2E7D32' : '#C62828' }}
+                >
+                  {velocidadReciente > 0 ? '↑ +' : '↓ '}{velocidadReciente}{' '}
+                  <span className="text-xs font-normal text-gray-400">kg/sem</span>
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Notes */}
+        {competencia.notas && (
+          <p className="text-xs text-gray-400 italic border-t border-gray-50 pt-3">
+            {competencia.notas}
+          </p>
+        )}
       </div>
-
-      {/* Velocity */}
-      {(velNecesaria !== null || velocidadReciente !== null) && (
-        <div className="grid grid-cols-2 gap-2 pt-1">
-          {velNecesaria !== null && (
-            <div className="text-center">
-              <p className="text-xs text-gray-400 mb-0.5">Necesita bajar</p>
-              <p className="text-sm font-semibold text-gray-900">
-                {velNecesaria} <span className="text-xs font-normal text-gray-400">kg/sem</span>
-              </p>
-            </div>
-          )}
-          {velocidadReciente !== null && (
-            <div className="text-center">
-              <p className="text-xs text-gray-400 mb-0.5">Velocidad reciente</p>
-              <p
-                className="text-sm font-semibold"
-                style={{ color: velocidadReciente <= 0 ? '#27AE60' : '#D94F3D' }}
-              >
-                {velocidadReciente > 0 ? '+' : ''}{velocidadReciente}{' '}
-                <span className="text-xs font-normal text-gray-400">kg/sem</span>
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Notes */}
-      {competencia.notas && (
-        <p className="text-xs text-gray-400 italic">{competencia.notas}</p>
-      )}
     </div>
   )
 }

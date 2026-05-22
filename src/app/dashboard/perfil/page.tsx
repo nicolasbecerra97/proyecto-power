@@ -16,11 +16,11 @@ export default async function PerfilPage() {
   return (
     <main className="max-w-xl mx-auto px-4 sm:px-8 py-8 space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-gray-900">Mi perfil</h1>
-        <p className="text-sm text-gray-400 mt-0.5">{user.email}</p>
+        <h1 className="text-[22px] font-bold text-gray-900">Mi perfil</h1>
+        <p className="text-sm text-gray-500 mt-0.5">{user.email}</p>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
         <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-5">
           Información personal
         </h2>

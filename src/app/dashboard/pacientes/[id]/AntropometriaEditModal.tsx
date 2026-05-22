@@ -27,7 +27,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   )
 }
 
-const INPUT = 'w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]'
+const INPUT = 'w-full text-sm border-[1.5px] border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]'
 
 export default function AntropometriaEditModal({
   registro,
@@ -61,8 +61,8 @@ export default function AntropometriaEditModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[95vh] sm:max-h-[85vh] flex flex-col overflow-hidden">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-[3px]" onClick={onClose} />
+      <div className="relative bg-white rounded-2xl shadow-modal w-full max-w-lg max-h-[95vh] sm:max-h-[85vh] flex flex-col overflow-hidden">
 
         {/* ── Header ── */}
         <div

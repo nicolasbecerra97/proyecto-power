@@ -31,15 +31,15 @@ export default function CollapsibleSection({
   }
 
   return (
-    <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+    <section className="bg-white rounded-xl border border-gray-200 shadow-card overflow-hidden">
       <button
         type="button"
         onClick={toggle}
-        className="w-full px-6 py-4 border-b border-gray-100 flex items-center justify-between hover:bg-gray-50/60 transition-colors"
+        className="w-full px-6 py-4 bg-[#F8F9FA] border-b border-gray-200 flex items-center justify-between hover:bg-gray-100 transition-colors"
       >
         <div className="text-left">
-          <p className="text-sm font-semibold text-gray-900">{title}</p>
-          {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
+          <p className="text-[15px] font-semibold text-gray-900">{title}</p>
+          {subtitle && <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>}
         </div>
         <div className="flex items-center gap-3">
           {headerRight && (

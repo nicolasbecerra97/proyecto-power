@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F8F9FA;
-  --foreground: #212529;
+  --background: #F0F2F5;
+  --foreground: #111827;
   --color-primary: #D94F3D;
   --color-primary-dark: #C4402E;
   --color-primary-soft: #FDECEA;
-  --color-surface: #F8F9FA;
+  --color-surface: #F0F2F5;
   --color-navbar: #1A1A1A;
 }
 
@@ -18,26 +18,49 @@
   --color-primary: #D94F3D;
   --color-primary-dark: #C4402E;
   --color-primary-soft: #FDECEA;
-  --color-surface: #F8F9FA;
+  --color-surface: #F0F2F5;
   --color-navbar: #1A1A1A;
 
-  /* Remap Tailwind gray → Bootstrap-aligned palette
-     This cascades through every bg-gray-*, text-gray-*, border-gray-* class
-     without touching individual component files.                              */
-  --color-gray-50:  #F8F9FA;
-  --color-gray-100: #E9ECEF;
-  --color-gray-200: #DEE2E6;
-  --color-gray-300: #CED4DA;
-  --color-gray-400: #ADB5BD;
-  --color-gray-500: #6C757D;
-  --color-gray-600: #495057;
-  --color-gray-700: #343A40;
-  --color-gray-800: #212529;
-  --color-gray-900: #212529;
+  /* Standard Tailwind gray palette — higher contrast, modern feel */
+  --color-gray-50:  #F9FAFB;
+  --color-gray-100: #F3F4F6;
+  --color-gray-200: #E5E7EB;
+  --color-gray-300: #D1D5DB;
+  --color-gray-400: #9CA3AF;
+  --color-gray-500: #6B7280;
+  --color-gray-600: #4B5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1F2937;
+  --color-gray-900: #111827;
 }
 
 body {
   background: var(--color-surface);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+@layer utilities {
+  .shadow-card {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .shadow-card-hover {
+    transition: box-shadow 150ms ease, transform 150ms ease;
+  }
+  .shadow-card-hover:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    transform: translateY(-1px);
+  }
+  .shadow-modal {
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .shadow-navbar {
+    box-shadow: 0 1px 0 rgba(255,255,255,0.06), 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .shadow-btn-green {
+    box-shadow: 0 2px 8px rgba(39,174,96,0.35);
+  }
+  .shadow-btn-coral {
+    box-shadow: 0 2px 8px rgba(217,79,61,0.3);
+  }
 }

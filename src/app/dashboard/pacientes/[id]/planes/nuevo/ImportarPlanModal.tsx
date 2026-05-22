@@ -433,11 +433,11 @@ export default function ImportarPlanModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-[3px]" onClick={onClose} />
 
       {/* Fixed-size modal — never resizes */}
       <div
-        className="relative bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        className="relative bg-white rounded-2xl shadow-modal flex flex-col overflow-hidden"
         style={{ width: 'min(90vw, 860px)', height: '85vh' }}
       >
         {/* Header */}
@@ -482,7 +482,7 @@ export default function ImportarPlanModal({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Paciente o nombre del plan..."
                   autoFocus
-                  className="w-full pl-9 pr-8 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60]"
+                  className="w-full pl-9 pr-8 py-2 text-sm border-[1.5px] border-gray-200 rounded-lg focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60]"
                 />
                 {searching && (
                   <div className="absolute right-3 top-1/2 -translate-y-1/2">

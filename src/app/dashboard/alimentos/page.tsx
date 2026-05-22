@@ -46,15 +46,15 @@ export default async function AlimentosPage({
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">Alimentos</h1>
-          <p className="text-sm text-gray-400 mt-0.5">
+          <h1 className="text-[22px] font-bold text-gray-900">Alimentos</h1>
+          <p className="text-sm text-gray-500 mt-0.5">
             {total} resultado{total !== 1 ? 's' : ''}
             {buscar ? ` para "${buscar}"` : ''}
           </p>
         </div>
         <Link
           href="/dashboard/alimentos/nuevo"
-          className="flex items-center gap-1.5 bg-[#27AE60] hover:bg-[#219A52] text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+          className="flex items-center gap-1.5 bg-[#27AE60] hover:bg-[#219A52] text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors shadow-btn-green"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />

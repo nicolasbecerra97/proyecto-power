@@ -9,7 +9,7 @@ export default function PerfilForm({ currentNombre }: { currentNombre: string })
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   const inputCls =
-    'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] bg-white placeholder:text-gray-300'
+    'w-full border-[1.5px] border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] bg-white placeholder:text-gray-400'
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -60,7 +60,7 @@ export default function PerfilForm({ currentNombre }: { currentNombre: string })
       <button
         type="submit"
         disabled={isPending || !nombre.trim()}
-        className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors"
+        className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors shadow-btn-coral"
       >
         {isPending ? 'Guardando...' : 'Guardar cambios'}
       </button>

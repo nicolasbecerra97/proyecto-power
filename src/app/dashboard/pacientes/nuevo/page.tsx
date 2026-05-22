@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useState, useActionState } from 'react'
 import Link from 'next/link'
 import { crearPaciente } from '@/app/actions/pacientes'
 
@@ -28,10 +28,12 @@ function Field({
 }
 
 const inputCls =
-  'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] bg-white placeholder:text-gray-300'
+  'w-full border-[1.5px] border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] bg-white placeholder:text-gray-400'
 
 export default function NuevoPacientePage() {
   const [state, action, pending] = useActionState(crearPaciente, null)
+  const [esCompetidor, setEsCompetidor] = useState(false)
+  const today = new Date().toISOString().slice(0, 10)
 
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-8 py-8">
@@ -52,14 +54,14 @@ export default function NuevoPacientePage() {
           </svg>
         </Link>
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">Nuevo paciente</h1>
+          <h1 className="text-[22px] font-bold text-gray-900">Nuevo paciente</h1>
           <p className="text-sm text-gray-400 mt-0.5">Primera consulta</p>
         </div>
       </div>
 
       <form action={action} className="space-y-5">
         {/* ── Datos personales ── */}
-        <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
           <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-5">
             Datos personales
           </h2>
@@ -118,7 +120,7 @@ export default function NuevoPacientePage() {
         </section>
 
         {/* ── Entrenamiento y objetivo ── */}
-        <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
           <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-5">
             Entrenamiento y objetivo
           </h2>
@@ -171,8 +173,91 @@ export default function NuevoPacientePage() {
           </div>
         </section>
 
+        {/* ── Competidor ── */}
+        <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
+          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-5">
+            Competidor
+          </h2>
+
+          {/* Toggle row */}
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-700">¿Es competidor?</p>
+              <p className="text-xs text-gray-400 mt-0.5">Activa el seguimiento de competencias</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEsCompetidor((v) => !v)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${
+                esCompetidor ? 'bg-[#27AE60]' : 'bg-gray-200'
+              }`}
+              aria-pressed={esCompetidor}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                  esCompetidor ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
+          {esCompetidor && <input type="hidden" name="es_competidor" value="on" />}
+
+          {/* Animated extra fields */}
+          <div
+            className={`grid transition-[grid-template-rows] duration-200 ${
+              esCompetidor ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+            }`}
+          >
+            <div className="overflow-hidden">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5">
+                <div className="sm:col-span-2">
+                  <Field label="Torneo">
+                    <input
+                      name="torneo"
+                      type="text"
+                      placeholder="ej: Nacional WRPF 2026"
+                      className={inputCls}
+                    />
+                  </Field>
+                </div>
+
+                <Field label="Fecha de pesaje">
+                  <input
+                    name="fecha_pesaje"
+                    type="date"
+                    min={today}
+                    className={inputCls}
+                  />
+                </Field>
+
+                <Field label="Categoría de peso (kg)">
+                  <input
+                    name="categoria_peso"
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    placeholder="ej: 82.5"
+                    className={inputCls}
+                  />
+                </Field>
+
+                <div className="sm:col-span-2">
+                  <Field label="Notas de la competencia">
+                    <input
+                      name="comp_notas"
+                      type="text"
+                      placeholder="Opcional"
+                      className={inputCls}
+                    />
+                  </Field>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ── Notas de la consulta ── */}
-        <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+        <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
           <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-5">
             Notas de la consulta
           </h2>
@@ -196,7 +281,7 @@ export default function NuevoPacientePage() {
           <button
             type="submit"
             disabled={pending}
-            className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition-colors"
+            className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition-colors shadow-btn-coral"
           >
             {pending ? 'Guardando...' : 'Guardar paciente'}
           </button>

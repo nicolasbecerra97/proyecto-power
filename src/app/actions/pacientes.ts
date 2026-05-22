@@ -42,6 +42,17 @@ export async function crearPaciente(
   const nombre = (formData.get('nombre') as string).trim()
   if (!nombre) return { error: 'El nombre es requerido.' }
 
+  const es_competidor = formData.get('es_competidor') === 'on'
+
+  if (es_competidor) {
+    const torneo = (formData.get('torneo') as string || '').trim()
+    const fecha_pesaje = (formData.get('fecha_pesaje') as string || '').trim()
+    const categoriaRaw = formData.get('categoria_peso') as string
+    if (!torneo) return { error: 'El nombre del torneo es requerido.' }
+    if (!fecha_pesaje) return { error: 'La fecha de pesaje es requerida.' }
+    if (!categoriaRaw || isNaN(Number(categoriaRaw))) return { error: 'La categoría de peso es requerida.' }
+  }
+
   const { data, error } = await supabase
     .from('pacientes')
     .insert({
@@ -56,13 +67,32 @@ export async function crearPaciente(
       horario_entrenamiento: (formData.get('horario_entrenamiento') as string) || null,
       notas: (formData.get('notas') as string) || null,
       estado: 'activo',
+      es_competidor,
     })
     .select('id')
     .single()
 
   if (error) return { error: `No se pudo guardar el paciente: ${error.message}` }
 
+  if (es_competidor) {
+    const torneo = (formData.get('torneo') as string).trim()
+    const fecha_pesaje = (formData.get('fecha_pesaje') as string).trim()
+    const categoria_peso = Number(formData.get('categoria_peso'))
+    const comp_notas = (formData.get('comp_notas') as string || '').trim() || null
+
+    await supabase.from('competencias').insert({
+      paciente_id: data.id,
+      torneo,
+      fecha_pesaje,
+      categoria_peso,
+      estado: 'activa',
+      notas: comp_notas,
+      activo: true,
+    })
+  }
+
   revalidatePath('/dashboard/pacientes')
+  revalidatePath('/dashboard')
   redirect(`/dashboard/pacientes/${data.id}`)
 }
 

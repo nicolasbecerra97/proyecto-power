@@ -308,7 +308,7 @@ function FoodSearchInput({
           }
         }}
         placeholder="Buscar alimento..."
-        className="w-full text-sm text-gray-900 border border-gray-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] bg-white placeholder:text-gray-300"
+        className="w-full text-sm text-gray-900 border border-gray-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] bg-white placeholder:text-gray-400"
       />
       {searching && (
         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -389,7 +389,7 @@ function OpcionContent({
       <div className="overflow-x-auto -mx-1">
         <table className="w-full text-sm min-w-[720px]">
           <thead>
-            <tr className="border-b border-gray-100">
+            <tr className="border-b border-gray-200">
               <th className="text-left text-xs font-medium text-gray-400 py-2 pr-3 w-[280px]">
                 Alimento
               </th>
@@ -429,7 +429,7 @@ function OpcionContent({
                           value={item.nombre_alimento}
                           onChange={(e) => onUpdateItem(item._id, { nombre_alimento: e.target.value })}
                           placeholder="Ej: Fruta a elección..."
-                          className="flex-1 text-sm italic bg-transparent border-none focus:outline-none focus:ring-0 placeholder:text-gray-300"
+                          className="flex-1 text-sm italic bg-transparent border-none focus:outline-none focus:ring-0 placeholder:text-gray-400"
                           style={{ color: item.nombre_alimento ? '#343A40' : undefined }}
                         />
                       </div>
@@ -495,7 +495,7 @@ function OpcionContent({
                       min="0"
                       step="0.5"
                       placeholder="0"
-                      className="w-full text-right text-sm text-gray-900 border border-gray-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] placeholder:text-gray-300 bg-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-full text-right text-sm text-gray-900 border border-gray-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] placeholder:text-gray-400 bg-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                   </td>
                   <td className="py-1.5 px-2 w-44 hidden lg:table-cell" title={item.equivalencia_texto || undefined}>
@@ -506,7 +506,7 @@ function OpcionContent({
                         onUpdateItem(item._id, { equivalencia_texto: e.target.value })
                       }
                       placeholder="ej: 1 taza"
-                      className="w-full text-sm text-gray-900 border border-gray-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] placeholder:text-gray-300 bg-white"
+                      className="w-full text-sm text-gray-900 border border-gray-200 rounded-md px-2 py-1.5 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] placeholder:text-gray-400 bg-white"
                     />
                   </td>
                   <td className="py-1.5 px-2 text-right text-sm text-gray-700 tabular-nums">
@@ -619,8 +619,8 @@ function MealSectionCard({
   const activeOpcion = section.opciones[section.activeTab]
 
   return (
-    <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-100">
+    <section className="bg-white rounded-xl border border-gray-200 shadow-card overflow-hidden">
+      <div className="px-6 py-4 border-b border-gray-200">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
           <button
@@ -693,8 +693,8 @@ function EntrenamientoSection({
   onRemoveItem: (fase: 'pre' | 'intra' | 'post', opcionIdx: number, itemId: string) => void
 }) {
   return (
-    <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-100">
+    <section className="bg-white rounded-xl border border-gray-200 shadow-card overflow-hidden">
+      <div className="px-6 py-4 border-b border-gray-200">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-gray-900">Merienda Entrenamiento</span>
           <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-600">
@@ -793,7 +793,7 @@ export type PlanBuilderInitialData = {
 }
 
 const inputCls =
-  'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] bg-white placeholder:text-gray-300'
+  'w-full border-[1.5px] border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] bg-white placeholder:text-gray-400'
 
 export default function PlanBuilder({
   pacienteId,
@@ -1149,10 +1149,10 @@ export default function PlanBuilder({
             </svg>
           </Link>
           <div>
-            <h1 className="text-xl font-semibold text-gray-900">
+            <h1 className="text-[22px] font-bold text-gray-900">
               {editMode ? 'Editar plan nutricional' : 'Nuevo plan nutricional'}
             </h1>
-            <p className="text-sm text-gray-400 mt-0.5">
+            <p className="text-sm text-gray-500 mt-0.5">
               {pacienteNombre}
               {pacienteObjetivo ? ` · ${pacienteObjetivo}` : ''}
             </p>
@@ -1174,7 +1174,7 @@ export default function PlanBuilder({
       </div>
 
       {/* Plan metadata */}
-      <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+      <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
         <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-5">
           Datos del plan
         </h2>
@@ -1319,7 +1319,7 @@ export default function PlanBuilder({
       />
 
       {/* Consideraciones */}
-      <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+      <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
         <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-5">
           Consideraciones generales
         </h2>
@@ -1352,7 +1352,7 @@ export default function PlanBuilder({
           type="button"
           onClick={handleSave}
           disabled={isPending}
-          className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition-colors"
+          className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-lg transition-colors shadow-btn-coral"
         >
           {isPending ? 'Guardando...' : editMode ? 'Guardar cambios' : 'Guardar plan'}
         </button>

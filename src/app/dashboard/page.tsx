@@ -248,14 +248,14 @@ export default async function Dashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
           {/* Pacientes activos */}
-          <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+          <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-card" style={{ borderTop: '3px solid #27AE60' }}>
             <div className="flex items-center justify-between mb-3">
               <span className="text-gray-400">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </span>
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32]">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32]" style={{ border: '1px solid rgba(46,125,50,0.2)' }}>
                 activos
               </span>
             </div>
@@ -264,7 +264,7 @@ export default async function Dashboard() {
           </div>
 
           {/* Cobrado este mes — Phase 2 */}
-          <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+          <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-card" style={{ borderTop: '3px solid #9CA3AF' }}>
             <div className="flex items-center justify-between mb-3">
               <span className="text-gray-400">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -280,7 +280,7 @@ export default async function Dashboard() {
           </div>
 
           {/* Cobros pendientes — Phase 2 */}
-          <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+          <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-card" style={{ borderTop: '3px solid #D94F3D' }}>
             <div className="flex items-center justify-between mb-3">
               <span className="text-gray-400">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -296,7 +296,7 @@ export default async function Dashboard() {
           </div>
 
           {/* Adherencia */}
-          <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+          <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-card" style={{ borderTop: '3px solid #1565C0' }}>
             <div className="flex items-center justify-between mb-3">
               <span className="text-gray-400">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -321,9 +321,9 @@ export default async function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent patients */}
-        <section className="lg:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm">
-          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900">Pacientes recientes</h2>
+        <section className="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-card">
+          <div className="px-6 py-4 bg-[#F8F9FA] border-b border-gray-200 flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold text-gray-900">Pacientes recientes</h2>
             <span className="text-xs text-gray-400">{recentList.length} pacientes</span>
           </div>
           {recentList.length === 0 ? (
@@ -365,9 +365,9 @@ export default async function Dashboard() {
         </section>
 
         {/* Alerts */}
-        <section className="bg-white rounded-xl border border-gray-100 shadow-sm">
-          <div className="px-6 py-4 border-b border-gray-100">
-            <h2 className="text-sm font-semibold text-gray-900">Alertas del sistema</h2>
+        <section className="bg-white rounded-xl border border-gray-200 shadow-card">
+          <div className="px-6 py-4 bg-[#F8F9FA] border-b border-gray-200">
+            <h2 className="text-[15px] font-semibold text-gray-900">Alertas del sistema</h2>
           </div>
           <ul className="p-4 space-y-3">
             {alerts.map((a, i) => {
@@ -387,12 +387,12 @@ export default async function Dashboard() {
       </div>
       {/* Competidores panel */}
       {competidoresPanel.length > 0 && (
-        <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-            <svg className="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
+        <section className="bg-white rounded-xl border border-gray-200 border-l-4 border-l-[#F57F17] shadow-card overflow-hidden">
+          <div className="px-6 py-4 bg-[#F8F9FA] border-b border-gray-200 flex items-center gap-2">
+            <svg className="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
               <path d="M8 21h8l-1-4H9l-1 4zm4-18C9.239 3 7 5.239 7 8c0 2.076 1.191 3.875 2.934 4.772L10.5 15h3l.566-2.228C15.809 11.875 17 10.076 17 8c0-2.761-2.239-5-5-5z" />
             </svg>
-            <h2 className="text-sm font-semibold text-gray-900">Competidores próximos 90 días</h2>
+            <h2 className="text-[15px] font-semibold text-gray-900">Competidores próximos 90 días</h2>
             <span className="ml-auto text-xs text-gray-400">{competidoresPanel.length} activo{competidoresPanel.length !== 1 ? 's' : ''}</span>
           </div>
           <ul className="divide-y divide-gray-50">

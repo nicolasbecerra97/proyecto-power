@@ -80,18 +80,18 @@ function EditModal({
   }
 
   const inputCls =
-    'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#27AE60]/30 focus:border-[#27AE60] bg-white placeholder:text-gray-300'
+    'w-full border-[1.5px] border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-[3px] focus:ring-[#27AE60]/10 focus:border-[#27AE60] bg-white placeholder:text-gray-400'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-[3px]" onClick={onClose} aria-hidden="true" />
 
-      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div className="relative bg-white rounded-2xl shadow-modal w-full max-w-lg max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 sticky top-0 bg-[#F8F9FA] rounded-t-2xl">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">Editar paciente</h2>
-            <p className="text-xs text-gray-400 mt-0.5">{paciente.nombre}</p>
+            <h2 className="text-[15px] font-semibold text-gray-900">Editar paciente</h2>
+            <p className="text-xs text-gray-500 mt-0.5">{paciente.nombre}</p>
           </div>
           <button
             type="button"
@@ -155,9 +155,11 @@ function EditModal({
             </div>
           </div>
 
-          {/* Objetivo */}
+          {/* Entrenamiento y objetivo */}
           <div className="space-y-4">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Objetivo</h3>
+            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Entrenamiento y objetivo
+            </h3>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 Objetivo principal
@@ -182,13 +184,6 @@ function EditModal({
                 className={inputCls}
               />
             </div>
-          </div>
-
-          {/* Entrenamiento */}
-          <div className="space-y-4">
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-              Entrenamiento
-            </h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -258,7 +253,7 @@ function EditModal({
             <button
               type="submit"
               disabled={isPending}
-              className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors"
+              className="bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors shadow-btn-coral"
             >
               {isPending ? 'Guardando...' : 'Guardar cambios'}
             </button>
@@ -319,7 +314,7 @@ export default function PacientesTable({
     router.refresh()
   }
 
-  const thCls = 'text-left text-xs font-medium text-gray-500 uppercase tracking-wide px-4 py-3'
+  const thCls = 'text-left text-[11px] font-semibold text-gray-500 uppercase tracking-[0.06em] px-4 py-3'
 
   return (
     <>
@@ -331,11 +326,11 @@ export default function PacientesTable({
         />
       )}
 
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-card overflow-hidden">
         <div className="overflow-auto max-h-[calc(100vh-260px)]">
           <table className="w-full text-sm min-w-[640px]">
             <thead className="sticky top-0 z-10">
-              <tr className="bg-gray-50 border-b border-gray-100">
+              <tr className="bg-gray-100 border-b border-gray-200">
                 <th className={`${thCls} pl-6`}>Paciente</th>
                 <th className={`${thCls} w-44 hidden md:table-cell`}>Contacto</th>
                 <th className={`${thCls} w-40 hidden lg:table-cell`}>Objetivo</th>

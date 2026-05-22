@@ -179,7 +179,7 @@ export default async function PacientePage({
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl font-semibold text-gray-900">{paciente.nombre}</h1>
+                <h1 className="text-[22px] font-bold text-gray-900">{paciente.nombre}</h1>
                 <BadgeEstado estado={paciente.estado} />
               </div>
               <p className="text-sm text-gray-400 mt-0.5">
@@ -188,8 +188,18 @@ export default async function PacientePage({
               </p>
             </div>
 
-            {/* Peso actual en el header */}
-            <div className="ml-auto shrink-0 text-right">
+            {/* Edit button + Peso actual */}
+            <div className="ml-auto shrink-0 flex flex-col items-end gap-2">
+              <Link
+                href={`/dashboard/pacientes/${id}/editar`}
+                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-[#D94F3D] text-[#D94F3D] bg-white hover:bg-[#FDF0EE] transition-colors"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Editar paciente
+              </Link>
+              <div className="text-right">
               {ultimoPeso ? (
                 <>
                   <div className="flex items-baseline gap-1.5 justify-end">
@@ -222,6 +232,7 @@ export default async function PacientePage({
               ) : (
                 <p className="text-sm text-gray-400 italic">Sin registros aún</p>
               )}
+              </div>
             </div>
           </div>
         </div>
@@ -232,7 +243,7 @@ export default async function PacientePage({
         {/* Left column */}
         <div className="lg:col-span-2 space-y-5">
           {/* Datos personales */}
-          <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
             <h2 className="text-sm font-semibold text-gray-900 mb-4">
               Datos personales
             </h2>
@@ -265,7 +276,7 @@ export default async function PacientePage({
           </section>
 
           {/* Entrenamiento */}
-          <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
             <h2 className="text-sm font-semibold text-gray-900 mb-4">
               Entrenamiento
             </h2>
@@ -301,7 +312,7 @@ export default async function PacientePage({
 
           {/* Notas */}
           {paciente.notas && (
-            <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+            <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
               <h2 className="text-sm font-semibold text-gray-900 mb-3">
                 Notas de la consulta
               </h2>
@@ -314,10 +325,10 @@ export default async function PacientePage({
 
         {/* Right column — Planes */}
         <div className="space-y-5">
-          <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <section className="bg-white rounded-xl border border-gray-200 shadow-card overflow-hidden">
+            <div className="px-5 py-4 border-b border-gray-200 bg-[#F8F9FA] flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-gray-900">Planes nutricionales</h2>
+                <h2 className="text-[15px] font-semibold text-gray-900">Planes nutricionales</h2>
                 <span className="text-xs text-gray-400">{planes?.length ?? 0} plan{planes?.length !== 1 ? 'es' : ''}</span>
               </div>
               <Link
