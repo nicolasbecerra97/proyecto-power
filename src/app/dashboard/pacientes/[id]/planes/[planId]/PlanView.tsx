@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useTransition } from 'react'
 import Link from 'next/link'
 import BadgeEstado from '@/components/BadgeEstado'
+import { cambiarEstadoPlan } from '@/app/actions/planes'
 // PlanPDFData imported dynamically inside handleDownload to avoid circular type issues
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -338,6 +339,35 @@ export default function PlanView({
   })
 
   const [isGenerating, setIsGenerating] = useState(false)
+  const [estadoPlan, setEstadoPlan] = useState(plan.estado)
+  const [confirmArchive, setConfirmArchive] = useState(false)
+  const [estadoError, setEstadoError] = useState<string | null>(null)
+  const [isPendingEstado, startEstadoTransition] = useTransition()
+
+  function handleActivar() {
+    setEstadoError(null)
+    startEstadoTransition(async () => {
+      const result = await cambiarEstadoPlan(planId, id, 'activo')
+      if (result.error) {
+        setEstadoError(result.error)
+      } else {
+        setEstadoPlan('activo')
+      }
+    })
+  }
+
+  function handleArchivar() {
+    setEstadoError(null)
+    startEstadoTransition(async () => {
+      const result = await cambiarEstadoPlan(planId, id, 'archivado')
+      if (result.error) {
+        setEstadoError(result.error)
+      } else {
+        setEstadoPlan('archivado')
+        setConfirmArchive(false)
+      }
+    })
+  }
 
   function setTab(key: string, idx: number) {
     setSelectedTabs((prev) => ({ ...prev, [key]: idx }))
@@ -429,7 +459,7 @@ export default function PlanView({
   return (
     <>
     {/* ── Sticky action bar ── */}
-    <div className="sticky top-14 z-10 bg-white border-b border-gray-100 shadow-sm">
+    <div className="sticky top-14 z-10 bg-white border-b border-gray-100 shadow-sm relative">
       <div className="max-w-5xl mx-auto px-4 sm:px-8">
         <div className="flex items-center justify-between h-14 gap-4">
           {/* Left: back + plan name */}
@@ -446,13 +476,57 @@ export default function PlanView({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-semibold text-gray-900 truncate">{plan.nombre}</span>
-                <BadgeEstado estado={plan.estado} className="px-2.5 py-0.5 shrink-0" />
+                <BadgeEstado estado={estadoPlan} className="px-2.5 py-0.5 shrink-0" />
               </div>
               <p className="text-xs text-gray-400 truncate">{pacienteNombre}</p>
             </div>
           </div>
           {/* Right: actions */}
           <div className="flex items-center gap-2 shrink-0">
+            {confirmArchive ? (
+              <div className="flex items-center gap-2">
+                <p className="text-xs text-gray-500 hidden sm:block">¿Archivar este plan?</p>
+                <button
+                  type="button"
+                  onClick={handleArchivar}
+                  disabled={isPendingEstado}
+                  className="flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg bg-gray-700 text-white hover:bg-gray-900 disabled:opacity-50 transition-colors"
+                >
+                  {isPendingEstado ? 'Archivando...' : 'Confirmar'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmArchive(false)}
+                  className="text-xs font-medium px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+                >
+                  Cancelar
+                </button>
+              </div>
+            ) : estadoPlan === 'activo' ? (
+              <button
+                type="button"
+                onClick={() => setConfirmArchive(true)}
+                disabled={isPendingEstado}
+                className="flex items-center gap-1.5 border border-gray-200 text-gray-500 hover:bg-gray-50 text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2L19 8" />
+                </svg>
+                <span className="hidden sm:inline">Archivar</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleActivar}
+                disabled={isPendingEstado}
+                className="flex items-center gap-1.5 border border-[#27AE60] text-[#27AE60] hover:bg-[#E8F5E9] text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+                <span className="hidden sm:inline">{isPendingEstado ? 'Activando...' : 'Activar plan'}</span>
+              </button>
+            )}
             <Link
               href={`/dashboard/pacientes/${id}/planes/${planId}/editar`}
               className="flex items-center gap-1.5 border border-primary text-primary hover:bg-primary-soft text-sm font-medium px-4 py-2 rounded-lg transition-colors"
@@ -485,6 +559,11 @@ export default function PlanView({
               <span className="hidden sm:inline">{isGenerating ? 'Generando...' : 'Generar PDF'}</span>
             </button>
           </div>
+          {estadoError && (
+            <p className="absolute bottom-0 right-4 text-xs text-[#D94F3D] bg-[#FDECEA] px-3 py-1 rounded-b-lg">
+              {estadoError}
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -494,7 +573,7 @@ export default function PlanView({
       <div className="flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-1">
           <h1 className="text-xl font-semibold text-gray-900 truncate">{plan.nombre}</h1>
-          <BadgeEstado estado={plan.estado} className="px-3 py-1 shrink-0" />
+          <BadgeEstado estado={estadoPlan} className="px-3 py-1 shrink-0" />
         </div>
         <p className="text-sm text-gray-400">
           {pacienteNombre} · Creado el {formatFecha(plan.creado_en)}

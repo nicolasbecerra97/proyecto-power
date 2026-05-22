@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { guardarPlan, editarPlan } from '@/app/actions/planes'
 import type { OpcionInput } from '@/app/actions/planes'
+import ImportarPlanModal from './ImportarPlanModal'
+import type { ImportedPlanData } from './ImportarPlanModal'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -808,6 +810,7 @@ export default function PlanBuilder({
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const editMode = !!initialData?.planId
+  const [showImportModal, setShowImportModal] = useState(false)
 
   // Plan metadata
   const [nombre, setNombre] = useState(initialData?.nombre ?? '')
@@ -994,6 +997,28 @@ export default function PlanBuilder({
     })
   }
 
+  // ── Import ─────────────────────────────────────────────────────────────────
+
+  function applyImport(data: ImportedPlanData) {
+    setNombre(data.nombre)
+    setGoalKcal(data.objetivo_calorias?.toString() ?? '')
+    setGoalProt(data.objetivo_proteinas_g?.toString() ?? '')
+    setGoalCarb(data.objetivo_carbohidratos_g?.toString() ?? '')
+    setGoalGras(data.objetivo_grasas_g?.toString() ?? '')
+    const considParsed = (() => {
+      if (!data.consideraciones?.trim()) return emptyConsid()
+      try {
+        const p = JSON.parse(data.consideraciones)
+        if (typeof p === 'object' && p !== null && !Array.isArray(p)) return { ...emptyConsid(), ...p }
+      } catch {}
+      return { ...emptyConsid(), otras: data.consideraciones }
+    })()
+    setConsid(considParsed)
+    setComidas(data.comidas as Record<string, MealSection>)
+    setEntrenamiento(data.entrenamiento as Record<'pre' | 'intra' | 'post', MealSection>)
+    setError(null)
+  }
+
   // ── Save ───────────────────────────────────────────────────────────────────
 
   function handleSave() {
@@ -1100,30 +1125,52 @@ export default function PlanBuilder({
 
   return (
     <main className="max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-5">
+      {showImportModal && (
+        <ImportarPlanModal
+          onClose={() => setShowImportModal(false)}
+          onImport={applyImport}
+        />
+      )}
+
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Link
-          href={
-            editMode
-              ? `/dashboard/pacientes/${pacienteId}/planes/${initialData!.planId}`
-              : `/dashboard/pacientes/${pacienteId}`
-          }
-          className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors shrink-0"
-          aria-label="Volver"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        </Link>
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900">
-            {editMode ? 'Editar plan nutricional' : 'Nuevo plan nutricional'}
-          </h1>
-          <p className="text-sm text-gray-400 mt-0.5">
-            {pacienteNombre}
-            {pacienteObjetivo ? ` · ${pacienteObjetivo}` : ''}
-          </p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Link
+            href={
+              editMode
+                ? `/dashboard/pacientes/${pacienteId}/planes/${initialData!.planId}`
+                : `/dashboard/pacientes/${pacienteId}`
+            }
+            className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors shrink-0"
+            aria-label="Volver"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+          </Link>
+          <div>
+            <h1 className="text-xl font-semibold text-gray-900">
+              {editMode ? 'Editar plan nutricional' : 'Nuevo plan nutricional'}
+            </h1>
+            <p className="text-sm text-gray-400 mt-0.5">
+              {pacienteNombre}
+              {pacienteObjetivo ? ` · ${pacienteObjetivo}` : ''}
+            </p>
+          </div>
         </div>
+        {!editMode && (
+          <button
+            type="button"
+            onClick={() => setShowImportModal(true)}
+            className="flex items-center gap-1.5 text-sm font-medium border border-gray-200 text-gray-600 hover:bg-gray-50 px-4 py-2 rounded-lg transition-colors shrink-0"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span className="hidden sm:inline">Importar plan existente</span>
+            <span className="sm:hidden">Importar</span>
+          </button>
+        )}
       </div>
 
       {/* Plan metadata */}

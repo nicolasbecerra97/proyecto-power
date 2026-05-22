@@ -10,6 +10,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Dot,
+  ReferenceLine,
 } from 'recharts'
 
 type Registro = { fecha: string; peso_kg: number }
@@ -74,7 +75,13 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: { payl
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function PesoChart({ registros }: { registros: Registro[] }) {
+export default function PesoChart({
+  registros,
+  competenciaActiva,
+}: {
+  registros: Registro[]
+  competenciaActiva?: { categoria_peso: number; fecha_pesaje: string } | null
+}) {
   const [period, setPeriod] = useState<Period>('todo')
 
   // registros arrive newest-first; work oldest-first internally
@@ -90,7 +97,7 @@ export default function PesoChart({ registros }: { registros: Registro[] }) {
   const puntos: Punto[] = useMemo(() =>
     filtered.map((r, i) => {
       const prev = filtered[i - 1]
-      const diff = prev ? +(r.peso_kg - prev.peso_kg).toFixed(2) : null
+      const diff = prev ? +(r.peso_kg - prev.peso_kg).toFixed(3) : null
       let color = '#9E9E9E'
       if (prev) color = r.peso_kg <= prev.peso_kg ? '#27AE60' : '#E53935'
       return {
@@ -113,11 +120,18 @@ export default function PesoChart({ registros }: { registros: Registro[] }) {
   }
 
   const weights = puntos.map((p) => p.peso)
-  const minW = Math.min(...weights)
-  const maxW = Math.max(...weights)
+  const allWeights = competenciaActiva
+    ? [...weights, competenciaActiva.categoria_peso]
+    : weights
+  const minW = Math.min(...allWeights)
+  const maxW = Math.max(...allWeights)
   const padding = Math.max((maxW - minW) * 0.3, 1)
   const domainMin = Math.floor(minW - padding)
   const domainMax = Math.ceil(maxW + padding)
+
+  const pesajeFechaCorta = competenciaActiva
+    ? formatFechaCorta(competenciaActiva.fecha_pesaje)
+    : null
 
   return (
     <div>
@@ -141,7 +155,7 @@ export default function PesoChart({ registros }: { registros: Registro[] }) {
 
       {/* Chart */}
       <ResponsiveContainer width="100%" height={220}>
-        <LineChart data={puntos} margin={{ top: 8, right: 16, left: -8, bottom: 0 }}>
+        <LineChart data={puntos} margin={{ top: competenciaActiva ? 28 : 8, right: 16, left: -8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#F0F0F0" vertical={false} />
           <XAxis
             dataKey="fecha"
@@ -181,6 +195,48 @@ export default function PesoChart({ registros }: { registros: Registro[] }) {
             }}
             activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2 }}
           />
+          {competenciaActiva && (
+            <>
+              {/* Categoría — línea horizontal roja */}
+              <ReferenceLine
+                y={competenciaActiva.categoria_peso}
+                stroke="#D94F3D"
+                strokeDasharray="5 3"
+                strokeWidth={1.5}
+                label={(props: { viewBox?: { x?: number; y?: number } }) => (
+                  <text
+                    x={(props.viewBox?.x ?? 0) + 4}
+                    y={(props.viewBox?.y ?? 0) - 4}
+                    fill="#D94F3D"
+                    fontSize={10}
+                    fontWeight="500"
+                  >
+                    {`Cat: ${competenciaActiva.categoria_peso}kg`}
+                  </text>
+                )}
+              />
+              {/* Pesaje — línea vertical naranja */}
+              {pesajeFechaCorta && (
+                <ReferenceLine
+                  x={pesajeFechaCorta}
+                  stroke="#F57F17"
+                  strokeWidth={2}
+                  strokeDasharray="4 4"
+                  label={(props: { viewBox?: { x?: number; y?: number } }) => (
+                    <text
+                      x={(props.viewBox?.x ?? 0) + 4}
+                      y={(props.viewBox?.y ?? 0) + 14}
+                      fill="#F57F17"
+                      fontSize={11}
+                      fontWeight="500"
+                    >
+                      {`Pesaje: ${formatFechaCompleta(competenciaActiva.fecha_pesaje)}`}
+                    </text>
+                  )}
+                />
+              )}
+            </>
+          )}
         </LineChart>
       </ResponsiveContainer>
     </div>

@@ -217,3 +217,46 @@ export async function editarPlan(
   revalidatePath(`/dashboard/pacientes/${plan.paciente_id}/planes/${planId}`)
   redirect(`/dashboard/pacientes/${plan.paciente_id}/planes/${planId}`)
 }
+
+export async function cambiarEstadoPlan(
+  planId: string,
+  pacienteId: string,
+  nuevoEstado: 'activo' | 'archivado'
+): Promise<{ error?: string }> {
+  const cookieStore = await cookies()
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() { return cookieStore.getAll() },
+        setAll(list) { list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)) },
+      },
+    }
+  )
+
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user) return { error: 'No autenticado.' }
+
+  if (nuevoEstado === 'activo') {
+    const { error: archiveErr } = await supabase
+      .from('planes_nutricionales')
+      .update({ estado: 'archivado' })
+      .eq('paciente_id', pacienteId)
+      .eq('estado', 'activo')
+      .neq('id', planId)
+    if (archiveErr) return { error: `Error al archivar otros planes: ${archiveErr.message}` }
+  }
+
+  const { error } = await supabase
+    .from('planes_nutricionales')
+    .update({ estado: nuevoEstado })
+    .eq('id', planId)
+    .eq('paciente_id', pacienteId)
+
+  if (error) return { error: error.message }
+
+  revalidatePath(`/dashboard/pacientes/${pacienteId}`)
+  revalidatePath(`/dashboard/pacientes/${pacienteId}/planes/${planId}`)
+  return {}
+}

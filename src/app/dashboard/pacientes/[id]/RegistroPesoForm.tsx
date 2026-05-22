@@ -125,11 +125,11 @@ export default function RegistroPesoForm({ pacienteId }: { pacienteId: string })
             <input
               name="peso_kg"
               type="number"
-              step="0.1"
+              step="0.001"
               min="20"
               max="500"
               required
-              placeholder="Ej: 72.5"
+              placeholder="Ej: 72.500"
               className={inputCls}
             />
           </div>

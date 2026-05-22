@@ -4,6 +4,8 @@ import { useState, useEffect, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { editarPaciente, toggleEstadoPaciente } from '@/app/actions/pacientes'
 import BadgeEstado from '@/components/BadgeEstado'
+import { SEMAFORO_STYLES, semaforoLabel } from '@/lib/semaforo'
+import type { SemaforoColor } from '@/lib/semaforo'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -21,6 +23,13 @@ export type PacienteRow = {
   notas: string | null
   estado: string
   creado_en: string
+  es_competidor: boolean
+  // Enriched server-side (optional)
+  _semaforo?: SemaforoColor | null
+  _pct?: number | null
+  _kg?: number | null
+  _torneo?: string | null
+  _fecha_pesaje?: string | null
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -208,6 +217,23 @@ function EditModal({
             </div>
           </div>
 
+          {/* Competidor */}
+          <div className="flex items-center justify-between py-2 border-t border-gray-50">
+            <div>
+              <p className="text-sm font-medium text-gray-700">Es competidor</p>
+              <p className="text-xs text-gray-400 mt-0.5">Habilita el seguimiento de competencias y pesajes</p>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                name="es_competidor"
+                defaultChecked={paciente.es_competidor ?? false}
+                className="sr-only peer"
+              />
+              <div className="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-[#27AE60] peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all" />
+            </label>
+          </div>
+
           {/* Notas */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1.5">Notas</label>
@@ -344,16 +370,33 @@ export default function PacientesTable({
                         </span>
                       </div>
                       <div className="min-w-0">
-                        <p
-                          className={`font-medium truncate ${
-                            p.estado === 'activo' ? 'text-gray-900' : 'text-gray-400'
-                          }`}
-                        >
-                          {p.nombre}
-                        </p>
-                        <p className="text-xs text-gray-400 truncate md:hidden">
-                          {[p.email, p.telefono].filter(Boolean).join(' · ') || 'Sin contacto'}
-                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <p
+                            className={`font-medium truncate ${
+                              p.estado === 'activo' ? 'text-gray-900' : 'text-gray-400'
+                            }`}
+                          >
+                            {p.nombre}
+                          </p>
+                          {p.es_competidor && (
+                            <svg className="w-3.5 h-3.5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M8 21h8l-1-4H9l-1 4zm4-18C9.239 3 7 5.239 7 8c0 2.076 1.191 3.875 2.934 4.772L10.5 15h3l.566-2.228C15.809 11.875 17 10.076 17 8c0-2.761-2.239-5-5-5z" />
+                            </svg>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <p className="text-xs text-gray-400 truncate md:hidden">
+                            {[p.email, p.telefono].filter(Boolean).join(' · ') || 'Sin contacto'}
+                          </p>
+                          {p._semaforo && (
+                            <span
+                              className="text-xs font-medium px-1.5 py-0.5 rounded-full shrink-0"
+                              style={{ backgroundColor: SEMAFORO_STYLES[p._semaforo].bg, color: SEMAFORO_STYLES[p._semaforo].text }}
+                            >
+                              {semaforoLabel(p._semaforo, p._pct ?? 0)}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </td>

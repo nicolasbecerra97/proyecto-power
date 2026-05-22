@@ -4,13 +4,14 @@ import { createClient } from '@/lib/supabase/server'
 import PacientesFiltros from './PacientesFiltros'
 import PacientesTable from './PacientesTable'
 import type { PacienteRow } from './PacientesTable'
+import { calcSemaforo, calcPctPorBajar } from '@/lib/semaforo'
 
 export default async function PacientesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ buscar?: string; estado?: string }>
+  searchParams: Promise<{ buscar?: string; estado?: string; competidor?: string; ordenar?: string }>
 }) {
-  const { buscar, estado } = await searchParams
+  const { buscar, estado, competidor, ordenar } = await searchParams
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -19,15 +20,79 @@ export default async function PacientesPage({
   let query = supabase
     .from('pacientes')
     .select(
-      'id, nombre, email, telefono, fecha_nacimiento, talla_cm, objetivo, objetivo_especifico, dias_entrenamiento, horario_entrenamiento, notas, estado, creado_en'
+      'id, nombre, email, telefono, fecha_nacimiento, talla_cm, objetivo, objetivo_especifico, dias_entrenamiento, horario_entrenamiento, notas, estado, creado_en, es_competidor'
     )
     .order('nombre')
 
   if (buscar) query = query.ilike('nombre', `%${buscar}%`)
   if (estado && estado !== 'todos') query = query.eq('estado', estado)
+  if (competidor === 'si') query = query.eq('es_competidor', true)
+  if (competidor === 'no') query = query.eq('es_competidor', false)
 
   const { data, error } = await query
-  const pacientes = (data ?? []) as PacienteRow[]
+  let pacientes = (data ?? []) as PacienteRow[]
+
+  // ── Enrich competitors with semaphore data ──────────────────────────────────
+  const competidorIds = pacientes.filter(p => p.es_competidor).map(p => p.id)
+  if (competidorIds.length > 0) {
+    const today = new Date().toISOString().slice(0, 10)
+    const [{ data: comps }, { data: pesos }] = await Promise.all([
+      supabase
+        .from('competencias')
+        .select('paciente_id, torneo, fecha_pesaje, categoria_peso')
+        .in('paciente_id', competidorIds)
+        .eq('estado', 'activa')
+        .eq('activo', true)
+        .gte('fecha_pesaje', today)
+        .order('fecha_pesaje', { ascending: true }),
+      supabase
+        .from('registros_peso')
+        .select('paciente_id, peso_kg')
+        .in('paciente_id', competidorIds)
+        .eq('activo', true)
+        .order('fecha', { ascending: false }),
+    ])
+
+    type CompRow = { paciente_id: string; torneo: string; fecha_pesaje: string; categoria_peso: number }
+    type PesoRow = { paciente_id: string; peso_kg: number }
+
+    const compMap = new Map<string, CompRow>()
+    for (const c of (comps ?? []) as CompRow[]) {
+      if (!compMap.has(c.paciente_id)) compMap.set(c.paciente_id, c)
+    }
+    const pesoMap = new Map<string, number>()
+    for (const p of (pesos ?? []) as PesoRow[]) {
+      if (!pesoMap.has(p.paciente_id)) pesoMap.set(p.paciente_id, p.peso_kg)
+    }
+
+    pacientes = pacientes.map(p => {
+      if (!p.es_competidor) return p
+      const comp = compMap.get(p.id) ?? null
+      const peso = pesoMap.get(p.id) ?? null
+      if (!comp || peso === null) return p
+      const color = calcSemaforo(peso, comp.categoria_peso)
+      const pct = calcPctPorBajar(peso, comp.categoria_peso)
+      return {
+        ...p,
+        _semaforo: color,
+        _pct: pct,
+        _kg: parseFloat((peso - comp.categoria_peso).toFixed(3)),
+        _torneo: comp.torneo,
+        _fecha_pesaje: comp.fecha_pesaje,
+      }
+    })
+  }
+
+  // ── Sort by pesaje date ─────────────────────────────────────────────────────
+  if (ordenar === 'pesaje') {
+    pacientes = [...pacientes].sort((a, b) => {
+      const aDate = a._fecha_pesaje ?? '9999-12-31'
+      const bDate = b._fecha_pesaje ?? '9999-12-31'
+      if (aDate === bDate) return a.nombre.localeCompare(b.nombre)
+      return aDate.localeCompare(bDate)
+    })
+  }
+
   const total = pacientes.length
 
   return (
@@ -52,8 +117,13 @@ export default async function PacientesPage({
         </Link>
       </div>
 
-      {/* Search + filter */}
-      <PacientesFiltros initialBuscar={buscar} initialEstado={estado ?? 'todos'} />
+      {/* Filters */}
+      <PacientesFiltros
+        initialBuscar={buscar}
+        initialEstado={estado ?? 'todos'}
+        initialCompetidor={competidor ?? 'todos'}
+        initialOrdenar={ordenar ?? 'nombre'}
+      />
 
       {/* Results */}
       {error ? (
@@ -64,12 +134,7 @@ export default async function PacientesPage({
         <div className="text-center py-20">
           <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
             <svg className="w-7 h-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
           <p className="text-sm font-medium text-gray-700 mb-1">

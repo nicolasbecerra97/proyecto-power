@@ -2,10 +2,13 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import BadgeEstado from '@/components/BadgeEstado'
+import CollapsibleSection from '@/components/CollapsibleSection'
 import PesoChart from './PesoChart'
 import RegistroPesoForm from './RegistroPesoForm'
 import RegistroPesoTabla from './RegistroPesoTabla'
 import AntropometriaSection from './AntropometriaSection'
+import PlanesSidebar from './PlanesSidebar'
+import CompetenciasSection from './CompetenciasSection'
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -74,6 +77,7 @@ type Paciente = {
   notas: string | null
   estado: string
   creado_en: string
+  es_competidor: boolean
 }
 
 type RegistroPeso = {
@@ -107,10 +111,13 @@ export default async function PacientePage({
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/')
 
+  const todayISO = new Date().toISOString().slice(0, 10)
+
   const [
     { data: paciente },
     { data: pesos },
     { data: planes },
+    { data: competenciaActiva },
   ] = await Promise.all([
     supabase.from('pacientes').select('*').eq('id', id).single<Paciente>(),
     supabase
@@ -128,6 +135,14 @@ export default async function PacientePage({
       .eq('paciente_id', id)
       .order('creado_en', { ascending: false })
       .returns<PlanNutricional[]>(),
+    supabase
+      .from('competencias')
+      .select('categoria_peso, fecha_pesaje')
+      .eq('paciente_id', id)
+      .eq('estado', 'activa')
+      .eq('activo', true)
+      .gte('fecha_pesaje', todayISO)
+      .maybeSingle<{ categoria_peso: number; fecha_pesaje: string }>(),
   ])
 
   if (!paciente) redirect('/dashboard/pacientes')
@@ -269,6 +284,21 @@ export default async function PacientePage({
             <InfoRow label="Horario" value={paciente.horario_entrenamiento} />
           </section>
 
+          {/* Competencias (solo si es competidor) */}
+          {paciente.es_competidor && (
+            <CollapsibleSection
+              title="Competencias"
+              storageKey={`competencias_${id}`}
+              defaultOpen={true}
+            >
+              <CompetenciasSection
+                pacienteId={id}
+                esCompetidor={true}
+                ultimoPeso={ultimoPeso?.peso_kg ?? null}
+              />
+            </CollapsibleSection>
+          )}
+
           {/* Notas */}
           {paciente.notas && (
             <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
@@ -301,69 +331,17 @@ export default async function PacientePage({
               </Link>
             </div>
 
-            {!planes?.length ? (
-              <EmptyState
-                icon={
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                  </svg>
-                }
-                text="Sin planes aún"
-              />
-            ) : (
-              <ul className="divide-y divide-gray-50">
-                {planes.map((plan) => (
-                  <li key={plan.id}>
-                    <Link
-                      href={`/dashboard/pacientes/${id}/planes/${plan.id}`}
-                      className="block px-5 py-4 hover:bg-gray-50 transition-colors"
-                    >
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <p className="text-sm font-medium text-gray-900 leading-snug">
-                          {plan.nombre}
-                        </p>
-                        <BadgeEstado estado={plan.estado} className="px-2 py-0.5 shrink-0" />
-                      </div>
-                      {(plan.objetivo_calorias ||
-                        plan.objetivo_proteinas_g ||
-                        plan.objetivo_carbohidratos_g ||
-                        plan.objetivo_grasas_g) && (
-                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-400">
-                          {plan.objetivo_calorias && (
-                            <span>{plan.objetivo_calorias} kcal</span>
-                          )}
-                          {plan.objetivo_proteinas_g && (
-                            <span>{plan.objetivo_proteinas_g}g prot.</span>
-                          )}
-                          {plan.objetivo_carbohidratos_g && (
-                            <span>{plan.objetivo_carbohidratos_g}g carb.</span>
-                          )}
-                          {plan.objetivo_grasas_g && (
-                            <span>{plan.objetivo_grasas_g}g grasas</span>
-                          )}
-                        </div>
-                      )}
-                      <p className="text-xs text-gray-300 mt-1.5">{formatFecha(plan.creado_en)}</p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <PlanesSidebar initialPlanes={planes ?? []} pacienteId={id} />
           </section>
         </div>
       </div>
 
       {/* ── Registros de peso ── */}
-      <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-gray-900">Registros de peso</h2>
-            <p className="text-xs text-gray-400 mt-0.5">
-              {pesos?.length ?? 0} registro{(pesos?.length ?? 0) !== 1 ? 's' : ''}
-            </p>
-          </div>
-        </div>
-
+      <CollapsibleSection
+        title="Registros de peso"
+        subtitle={`${pesos?.length ?? 0} registro${(pesos?.length ?? 0) !== 1 ? 's' : ''}`}
+        storageKey={`peso_${id}`}
+      >
         {/* Form */}
         <div className="px-6 py-5 border-b border-gray-50">
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
@@ -378,7 +356,10 @@ export default async function PacientePage({
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">
               Evolución
             </p>
-            <PesoChart registros={pesos.map((r) => ({ fecha: r.fecha, peso_kg: r.peso_kg }))} />
+            <PesoChart
+              registros={pesos.map((r) => ({ fecha: r.fecha, peso_kg: r.peso_kg }))}
+              competenciaActiva={competenciaActiva ?? null}
+            />
           </div>
         )}
 
@@ -387,10 +368,16 @@ export default async function PacientePage({
           initialRegistros={pesos ?? []}
           pacienteId={id}
         />
-      </section>
+      </CollapsibleSection>
 
-      {/* ── Antropometría ISAK ── */}
-      <AntropometriaSection pacienteId={id} />
+      {/* ── Antropometría ISAK — colapsada por defecto ── */}
+      <CollapsibleSection
+        title="Antropometría ISAK"
+        storageKey={`antropometria_${id}`}
+        defaultOpen={false}
+      >
+        <AntropometriaSection pacienteId={id} />
+      </CollapsibleSection>
     </main>
   )
 }

@@ -1,7 +1,9 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import BadgeEstado from '@/components/BadgeEstado'
 import Greeting from './_components/Greeting'
+import { calcSemaforo, calcPctPorBajar, SEMAFORO_STYLES, semaforoLabel } from '@/lib/semaforo'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -33,14 +35,18 @@ export default async function Dashboard() {
   const today = new Date()
   const d7  = new Date(today); d7.setDate(today.getDate() - 7)
   const d30 = new Date(today); d30.setDate(today.getDate() - 30)
+  const d90 = new Date(today); d90.setDate(today.getDate() + 90)
   const sevenDaysAgo  = d7.toISOString().split('T')[0]
   const thirtyDaysAgo = d30.toISOString().split('T')[0]
+  const todayISO      = today.toISOString().split('T')[0]
+  const cutoff90      = d90.toISOString().split('T')[0]
 
   // ── Batch 1: independent base queries ───────────────────────────────────────
   const [
     { count: totalActivos },
     { data: activePacientes },
     { data: recentPacientes },
+    { data: competenciasRaw },
   ] = await Promise.all([
     supabase
       .from('pacientes')
@@ -55,6 +61,14 @@ export default async function Dashboard() {
       .select('id, nombre, estado, creado_en')
       .order('actualizado_en', { ascending: false })
       .limit(5),
+    supabase
+      .from('competencias')
+      .select('id, torneo, fecha_pesaje, categoria_peso, paciente_id')
+      .eq('estado', 'activa')
+      .eq('activo', true)
+      .gte('fecha_pesaje', todayISO)
+      .lte('fecha_pesaje', cutoff90)
+      .order('fecha_pesaje', { ascending: true }),
   ])
 
   const activeIds = (activePacientes ?? []).map((p) => p.id)
@@ -133,6 +147,53 @@ export default async function Dashboard() {
       lastPeso: lastReg?.peso_kg ?? null,
     }
   })
+
+  // ── Competidores panel ───────────────────────────────────────────────────────
+  type CompRaw = { id: string; torneo: string; fecha_pesaje: string; categoria_peso: number; paciente_id: string }
+  const compList = (competenciasRaw ?? []) as CompRaw[]
+
+  type CompetidorRow = {
+    pacienteId: string
+    nombre: string
+    torneo: string
+    fecha_pesaje: string
+    categoria_peso: number
+    pesoActual: number | null
+    semaforo: ReturnType<typeof calcSemaforo> | null
+    pct: number | null
+    kg: number | null
+    diasRestantes: number
+  }
+
+  let competidoresPanel: CompetidorRow[] = []
+  if (compList.length > 0) {
+    const compPacIds = [...new Set(compList.map(c => c.paciente_id))]
+    const [{ data: compPacientes }, { data: compPesos }] = await Promise.all([
+      supabase.from('pacientes').select('id, nombre').in('id', compPacIds).eq('estado', 'activo'),
+      supabase.from('registros_peso').select('paciente_id, peso_kg').in('paciente_id', compPacIds).eq('activo', true).order('fecha', { ascending: false }),
+    ])
+    const pacNombreMap = new Map<string, string>((compPacientes ?? []).map((p: { id: string; nombre: string }) => [p.id, p.nombre]))
+    const pesoActualMap = new Map<string, number>()
+    for (const r of (compPesos ?? []) as { paciente_id: string; peso_kg: number }[]) {
+      if (!pesoActualMap.has(r.paciente_id)) pesoActualMap.set(r.paciente_id, r.peso_kg)
+    }
+    competidoresPanel = compList
+      .filter(c => pacNombreMap.has(c.paciente_id))
+      .map(c => {
+        const peso = pesoActualMap.get(c.paciente_id) ?? null
+        const color = peso !== null ? calcSemaforo(peso, c.categoria_peso) : null
+        const pct = peso !== null ? calcPctPorBajar(peso, c.categoria_peso) : null
+        const kg = peso !== null ? parseFloat((peso - c.categoria_peso).toFixed(3)) : null
+        const diasRestantes = Math.ceil((new Date(c.fecha_pesaje + 'T12:00:00').getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+        return { pacienteId: c.paciente_id, nombre: pacNombreMap.get(c.paciente_id)!, torneo: c.torneo, fecha_pesaje: c.fecha_pesaje, categoria_peso: c.categoria_peso, pesoActual: peso, semaforo: color, pct, kg, diasRestantes }
+      })
+      .sort((a, b) => {
+        // Primary: days remaining ascending (most urgent first)
+        if (a.diasRestantes !== b.diasRestantes) return a.diasRestantes - b.diasRestantes
+        // Secondary: pct descending (furthest from category first)
+        return (b.pct ?? -999) - (a.pct ?? -999)
+      })
+  }
 
   // ── Alerts list ──────────────────────────────────────────────────────────────
   const alerts: Array<{ type: 'warning' | 'error' | 'info'; message: string; detail: string }> = []
@@ -324,6 +385,74 @@ export default async function Dashboard() {
           </ul>
         </section>
       </div>
+      {/* Competidores panel */}
+      {competidoresPanel.length > 0 && (
+        <section className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-2">
+            <svg className="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 21h8l-1-4H9l-1 4zm4-18C9.239 3 7 5.239 7 8c0 2.076 1.191 3.875 2.934 4.772L10.5 15h3l.566-2.228C15.809 11.875 17 10.076 17 8c0-2.761-2.239-5-5-5z" />
+            </svg>
+            <h2 className="text-sm font-semibold text-gray-900">Competidores próximos 90 días</h2>
+            <span className="ml-auto text-xs text-gray-400">{competidoresPanel.length} activo{competidoresPanel.length !== 1 ? 's' : ''}</span>
+          </div>
+          <ul className="divide-y divide-gray-50">
+            {competidoresPanel.map((c) => {
+              const s = c.semaforo ? SEMAFORO_STYLES[c.semaforo] : null
+              const label = c.semaforo && c.pct !== null ? semaforoLabel(c.semaforo, c.pct) : null
+              const diasColor =
+                c.diasRestantes < 7
+                  ? { text: '#D94F3D', weight: 'font-bold' }
+                  : c.diasRestantes <= 14
+                  ? { text: '#F57C00', weight: 'font-medium' }
+                  : { text: '#9E9E9E', weight: 'font-normal' }
+              return (
+                <li key={c.pacienteId}>
+                  <Link
+                    href={`/dashboard/pacientes/${c.pacienteId}`}
+                    className="flex items-center gap-3 px-6 py-4 hover:bg-gray-50 transition-colors"
+                  >
+                    {/* Semaphore dot */}
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: s?.dot ?? '#9E9E9E' }}
+                    />
+                    {/* Name + competition + días */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium text-gray-900 truncate">{c.nombre}</p>
+                        <span
+                          className={`text-xs shrink-0 ${diasColor.weight}`}
+                          style={{ color: diasColor.text }}
+                        >
+                          {c.diasRestantes} día{c.diasRestantes !== 1 ? 's' : ''}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-400 truncate">{c.torneo}</p>
+                    </div>
+                    {/* Metrics */}
+                    <div className="flex items-center gap-3 shrink-0">
+                      {c.pesoActual !== null && c.kg !== null && (
+                        <span className="text-xs text-gray-500 hidden sm:block">
+                          Cat. {c.categoria_peso}kg
+                          {c.kg > 0 ? ` · −${parseFloat(c.kg.toFixed(3))}kg` : ''}
+                        </span>
+                      )}
+                      {label && s && (
+                        <span
+                          className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                          style={{ backgroundColor: s.bg, color: s.text }}
+                        >
+                          {label}
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
     </main>
   )
 }

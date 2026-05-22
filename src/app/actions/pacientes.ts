@@ -91,6 +91,7 @@ export async function editarPaciente(
       dias_entrenamiento: toNum(formData, 'dias_entrenamiento'),
       horario_entrenamiento: (formData.get('horario_entrenamiento') as string) || null,
       notas: (formData.get('notas') as string) || null,
+      es_competidor: formData.get('es_competidor') === 'on',
     })
     .eq('id', id)
 
