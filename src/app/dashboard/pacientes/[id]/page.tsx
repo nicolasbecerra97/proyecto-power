@@ -50,16 +50,6 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   )
 }
 
-function EmptyState({ icon, text }: { icon: React.ReactNode; text: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-12 text-center">
-      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center mb-3 text-gray-400">
-        {icon}
-      </div>
-      <p className="text-sm text-gray-400">{text}</p>
-    </div>
-  )
-}
 
 // ─── types ───────────────────────────────────────────────────────────────────
 
@@ -301,6 +291,18 @@ export default async function PacientePage({
             <InfoRow label="Horario" value={paciente.horario_entrenamiento} />
           </section>
 
+          {/* Notas */}
+          {paciente.notas && (
+            <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
+              <h2 className="text-sm font-semibold text-gray-900 mb-3">
+                Notas de la consulta
+              </h2>
+              <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
+                {paciente.notas}
+              </p>
+            </section>
+          )}
+
           {/* Competencias (solo si es competidor) */}
           {paciente.es_competidor && (
             <CollapsibleSection
@@ -314,18 +316,6 @@ export default async function PacientePage({
                 ultimoPeso={ultimoPeso?.peso_kg ?? null}
               />
             </CollapsibleSection>
-          )}
-
-          {/* Notas */}
-          {paciente.notas && (
-            <section className="bg-white rounded-xl border border-gray-200 shadow-card p-6">
-              <h2 className="text-sm font-semibold text-gray-900 mb-3">
-                Notas de la consulta
-              </h2>
-              <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">
-                {paciente.notas}
-              </p>
-            </section>
           )}
         </div>
 
