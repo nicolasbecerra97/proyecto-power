@@ -89,6 +89,46 @@ export async function cancelarCompetencia(
   return {}
 }
 
+export async function archivarCompetencia(
+  competenciaId: string,
+  pacienteId: string
+): Promise<{ error?: string }> {
+  const supabase = await makeSupabase()
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user) return { error: 'No autenticado.' }
+
+  const { error } = await supabase
+    .from('competencias')
+    .update({ activo: false })
+    .eq('id', competenciaId)
+    .eq('paciente_id', pacienteId)
+
+  if (error) return { error: error.message }
+
+  revalidatePath(`/dashboard/pacientes/${pacienteId}`)
+  return {}
+}
+
+export async function restaurarCompetencia(
+  competenciaId: string,
+  pacienteId: string
+): Promise<{ error?: string }> {
+  const supabase = await makeSupabase()
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user) return { error: 'No autenticado.' }
+
+  const { error } = await supabase
+    .from('competencias')
+    .update({ activo: true })
+    .eq('id', competenciaId)
+    .eq('paciente_id', pacienteId)
+
+  if (error) return { error: error.message }
+
+  revalidatePath(`/dashboard/pacientes/${pacienteId}`)
+  return {}
+}
+
 export async function toggleEsCompetidor(
   pacienteId: string,
   esCompetidor: boolean

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import BadgeEstado from '@/components/BadgeEstado'
 import Greeting from './_components/Greeting'
-import { calcSemaforo, calcPctPorBajar, SEMAFORO_STYLES, semaforoLabel } from '@/lib/semaforo'
+import { calcSemaforo, calcPctPorBajar, calcBadgeLabel, SEMAFORO_STYLES } from '@/lib/semaforo'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -398,7 +398,7 @@ export default async function Dashboard() {
           <ul className="divide-y divide-gray-50">
             {competidoresPanel.map((c) => {
               const s = c.semaforo ? SEMAFORO_STYLES[c.semaforo] : null
-              const label = c.semaforo && c.pct !== null ? semaforoLabel(c.semaforo, c.pct) : null
+              const label = c.pesoActual !== null ? calcBadgeLabel(c.pesoActual, c.categoria_peso) : null
               const diasColor =
                 c.diasRestantes < 7
                   ? { text: '#D94F3D', weight: 'font-bold' }

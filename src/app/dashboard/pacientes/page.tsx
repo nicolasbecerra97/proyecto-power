@@ -76,6 +76,8 @@ export default async function PacientesPage({
         ...p,
         _semaforo: color,
         _pct: pct,
+        _pesoActual: peso,
+        _categoria_peso: comp.categoria_peso,
         _kg: parseFloat((peso - comp.categoria_peso).toFixed(3)),
         _torneo: comp.torneo,
         _fecha_pesaje: comp.fecha_pesaje,

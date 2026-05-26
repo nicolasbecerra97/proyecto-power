@@ -1,4 +1,4 @@
-import { calcSemaforo, calcPctPorBajar, SEMAFORO_STYLES, semaforoLabel } from '@/lib/semaforo'
+import { calcSemaforo, calcPctPorBajar, calcBadgeLabel, SEMAFORO_STYLES } from '@/lib/semaforo'
 import type { SemaforoColor } from '@/lib/semaforo'
 
 type Competencia = {
@@ -33,7 +33,7 @@ const ICONS: Record<SemaforoColor, string> = {
   rojo:     '⚠️',
   amarillo: '⏱',
   verde:    '✓',
-  azul:     '✓',
+  azul:     '↑',
 }
 
 function MetricCard({
@@ -59,16 +59,20 @@ function MetricCard({
 }
 
 export default function CompetenciaPanel({ competencia, pesoActual, velocidadReciente }: Props) {
-  const kgPorBajar = parseFloat((pesoActual - competencia.categoria_peso).toFixed(3))
+  const kgDiff = parseFloat((pesoActual - competencia.categoria_peso).toFixed(3))
+  const esBajar = kgDiff > 0
+  const margen = parseFloat(Math.abs(kgDiff).toFixed(3))
+
   const pct = calcPctPorBajar(pesoActual, competencia.categoria_peso)
   const color = calcSemaforo(pesoActual, competencia.categoria_peso)
   const s = SEMAFORO_STYLES[color]
   const semanas = semanasRestantes(competencia.fecha_pesaje)
-  const velNecesaria = semanas > 0 && kgPorBajar > 0
-    ? parseFloat((kgPorBajar / semanas).toFixed(2))
+
+  const velNecesaria = esBajar && semanas > 0
+    ? parseFloat((kgDiff / semanas).toFixed(2))
     : null
 
-  const barWidth = color === 'azul' ? 100 : Math.min(100, Math.max(2, pct * 10))
+  const barWidth = Math.min(100, Math.max(2, pct * 10))
 
   return (
     <div
@@ -94,7 +98,7 @@ export default function CompetenciaPanel({ competencia, pesoActual, velocidadRec
           className="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full text-white whitespace-nowrap"
           style={{ backgroundColor: s.solidBg }}
         >
-          {semaforoLabel(color, pct)}
+          {calcBadgeLabel(pesoActual, competencia.categoria_peso)}
         </span>
       </div>
 
@@ -115,9 +119,9 @@ export default function CompetenciaPanel({ competencia, pesoActual, velocidadRec
             valueColor={s.solidBg}
           />
           <MetricCard
-            label="Por bajar"
-            value={kgPorBajar > 0 ? parseFloat(kgPorBajar.toFixed(2)) : '✓'}
-            unit={kgPorBajar > 0 ? 'kg' : undefined}
+            label={esBajar ? 'Por bajar' : 'Margen'}
+            value={parseFloat(margen.toFixed(2))}
+            unit="kg"
             valueColor={s.solidBg}
           />
           <MetricCard
@@ -127,15 +131,9 @@ export default function CompetenciaPanel({ competencia, pesoActual, velocidadRec
           />
         </div>
 
-        {/* Progress bar / en-categoría message */}
-        {color === 'azul' ? (
-          <div
-            className="rounded-lg px-4 py-3 text-center text-sm font-semibold"
-            style={{ backgroundColor: '#EFF6FF', color: '#1565C0' }}
-          >
-            ¡Ya está en categoría!
-          </div>
-        ) : (
+        {/* Status area */}
+        {esBajar ? (
+          /* Progress bar — needs to cut weight */
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <p className="text-xs text-gray-500">{pct.toFixed(1)}% por encima del límite</p>
@@ -146,6 +144,23 @@ export default function CompetenciaPanel({ competencia, pesoActual, velocidadRec
                 style={{ width: `${barWidth}%`, backgroundColor: s.dot }}
               />
             </div>
+          </div>
+        ) : margen < 1 ? (
+          /* Ajustado — less than 1 kg from limit */
+          <div
+            className="rounded-lg px-4 py-3 text-center text-sm font-semibold"
+            style={{ backgroundColor: '#FFF3E0', color: '#F57F17' }}
+          >
+            ¡Ya está en categoría!
+          </div>
+        ) : (
+          /* En rango / Margen amplio */
+          <div
+            className="rounded-lg px-4 py-3 text-center text-sm"
+            style={{ backgroundColor: s.bg, color: s.text }}
+          >
+            <span className="font-semibold">{margen.toFixed(1)} kg</span> de margen · puede subir hasta{' '}
+            <span className="font-semibold">{competencia.categoria_peso} kg</span>
           </div>
         )}
 

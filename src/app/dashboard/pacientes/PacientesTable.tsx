@@ -4,7 +4,7 @@ import { useState, useEffect, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { editarPaciente, toggleEstadoPaciente } from '@/app/actions/pacientes'
 import BadgeEstado from '@/components/BadgeEstado'
-import { SEMAFORO_STYLES, semaforoLabel } from '@/lib/semaforo'
+import { SEMAFORO_STYLES, calcBadgeLabel } from '@/lib/semaforo'
 import type { SemaforoColor } from '@/lib/semaforo'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -30,6 +30,8 @@ export type PacienteRow = {
   _kg?: number | null
   _torneo?: string | null
   _fecha_pesaje?: string | null
+  _pesoActual?: number | null
+  _categoria_peso?: number | null
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -383,12 +385,12 @@ export default function PacientesTable({
                           <p className="text-xs text-gray-400 truncate md:hidden">
                             {[p.email, p.telefono].filter(Boolean).join(' · ') || 'Sin contacto'}
                           </p>
-                          {p._semaforo && (
+                          {p._semaforo && p._pesoActual != null && p._categoria_peso != null && (
                             <span
                               className="text-xs font-medium px-1.5 py-0.5 rounded-full shrink-0"
                               style={{ backgroundColor: SEMAFORO_STYLES[p._semaforo].bg, color: SEMAFORO_STYLES[p._semaforo].text }}
                             >
-                              {semaforoLabel(p._semaforo, p._pct ?? 0)}
+                              {calcBadgeLabel(p._pesoActual, p._categoria_peso)}
                             </span>
                           )}
                         </div>

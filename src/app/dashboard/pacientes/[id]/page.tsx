@@ -99,6 +99,14 @@ type PlanNutricional = {
   creado_en: string
 }
 
+type CompetenciaGrafico = {
+  id: string
+  torneo: string
+  fecha_pesaje: string
+  categoria_peso: number
+  estado: string
+}
+
 // ─── page ────────────────────────────────────────────────────────────────────
 
 export default async function PacientePage({
@@ -111,13 +119,11 @@ export default async function PacientePage({
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/')
 
-  const todayISO = new Date().toISOString().slice(0, 10)
-
   const [
     { data: paciente },
     { data: pesos },
     { data: planes },
-    { data: competenciaActiva },
+    { data: competenciasGrafico },
   ] = await Promise.all([
     supabase.from('pacientes').select('*').eq('id', id).single<Paciente>(),
     supabase
@@ -137,12 +143,12 @@ export default async function PacientePage({
       .returns<PlanNutricional[]>(),
     supabase
       .from('competencias')
-      .select('categoria_peso, fecha_pesaje')
+      .select('id, torneo, fecha_pesaje, categoria_peso, estado')
       .eq('paciente_id', id)
-      .eq('estado', 'activa')
       .eq('activo', true)
-      .gte('fecha_pesaje', todayISO)
-      .maybeSingle<{ categoria_peso: number; fecha_pesaje: string }>(),
+      .in('estado', ['activa', 'completada'])
+      .order('fecha_pesaje', { ascending: true })
+      .returns<CompetenciaGrafico[]>(),
   ])
 
   if (!paciente) redirect('/dashboard/pacientes')
@@ -369,7 +375,7 @@ export default async function PacientePage({
             </p>
             <PesoChart
               registros={pesos.map((r) => ({ fecha: r.fecha, peso_kg: r.peso_kg }))}
-              competenciaActiva={competenciaActiva ?? null}
+              competencias={competenciasGrafico ?? []}
             />
           </div>
         )}

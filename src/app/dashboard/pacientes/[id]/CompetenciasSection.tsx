@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import CompetenciaPanel from './CompetenciaPanel'
 import CompetenciaForm from './CompetenciaForm'
+import CompetenciasHistorial from './CompetenciasHistorial'
 
 type CompetenciaRow = {
   id: string
@@ -9,6 +10,7 @@ type CompetenciaRow = {
   categoria_peso: number
   estado: string
   notas: string | null
+  activo: boolean
 }
 
 type RegistroLigero = { fecha: string; peso_kg: number }
@@ -22,11 +24,6 @@ function calcVelocidadReciente(registros: RegistroLigero[]): number | null {
   return parseFloat(((newest.peso_kg - oldest.peso_kg) / (days / 7)).toFixed(2))
 }
 
-function formatFecha(iso: string): string {
-  return new Date(iso + 'T12:00:00').toLocaleDateString('es-AR', {
-    day: '2-digit', month: '2-digit', year: 'numeric',
-  })
-}
 
 export default async function CompetenciasSection({
   pacienteId,
@@ -57,9 +54,9 @@ export default async function CompetenciasSection({
   const [{ data: competencias }, { data: registros }] = await Promise.all([
     supabase
       .from('competencias')
-      .select('id, torneo, fecha_pesaje, categoria_peso, estado, notas')
+      .select('id, torneo, fecha_pesaje, categoria_peso, estado, notas, activo')
       .eq('paciente_id', pacienteId)
-      .eq('activo', true)
+      .in('estado', ['activa', 'completada'])
       .order('fecha_pesaje', { ascending: false })
       .returns<CompetenciaRow[]>(),
     supabase
@@ -73,8 +70,9 @@ export default async function CompetenciasSection({
   ])
 
   const lista = competencias ?? []
-  const activa = lista.find(c => c.estado === 'activa' && c.fecha_pesaje >= today) ?? null
-  const historial = lista.filter(c => c.estado === 'completada')
+  const activa = lista.find(c => c.estado === 'activa' && c.activo && c.fecha_pesaje >= today) ?? null
+  const historial = lista.filter(c => c.estado === 'completada' && c.activo)
+  const archivadas = lista.filter(c => c.estado === 'completada' && !c.activo)
   const velocidadReciente = calcVelocidadReciente(registros ?? [])
 
   return (
@@ -112,32 +110,16 @@ export default async function CompetenciasSection({
       </div>
 
       {/* History */}
-      {historial.length > 0 && (
-        <div className="px-6 py-5">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
-            Competencias anteriores
-          </p>
-          <div className="divide-y divide-gray-50">
-            {historial.map((c) => (
-              <div key={c.id} className="flex items-start justify-between gap-3 py-2.5 first:pt-0">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-700 truncate">{c.torneo}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    {formatFecha(c.fecha_pesaje)} · Cat. {c.categoria_peso}kg
-                    {c.notas ? ` · ${c.notas}` : ''}
-                  </p>
-                </div>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-400 shrink-0">
-                  completada
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+      {(historial.length > 0 || archivadas.length > 0) && (
+        <CompetenciasHistorial
+          historial={historial}
+          archivadas={archivadas}
+          pacienteId={pacienteId}
+        />
       )}
 
       {/* Empty state */}
-      {!activa && historial.length === 0 && (
+      {!activa && historial.length === 0 && archivadas.length === 0 && (
         <div className="px-6 pb-6 text-center">
           <p className="text-sm text-gray-300">Sin competencias registradas aún.</p>
         </div>
